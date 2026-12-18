@@ -29,7 +29,12 @@ SwiGLU 对每个词的向量 **x**（d 维）做这样几步：
 
 
 $$
-\mathbf{g}= \mathbf{x}\cdot W_{\mathrm{gate}},\text{ }\mathbf{u}= \mathbf{x}\cdot W_{\mathrm{up}},\text{ }\mathbf{h}= \text{SiLU}(\mathbf{g}) \odot \mathbf{u},\text{ }\mathbf{y}= \mathbf{h}\cdot W_{\mathrm{down}}
+\begin{aligned}
+\mathbf{g} &= \mathbf{x}\cdot W_{\mathrm{gate}},\\
+\mathbf{u} &= \mathbf{x}\cdot W_{\mathrm{up}},\\
+\mathbf{h} &= \text{SiLU}(\mathbf{g}) \odot \mathbf{u},\\
+\mathbf{y} &= \mathbf{h}\cdot W_{\mathrm{down}}
+\end{aligned}
 $$
 
 
@@ -102,7 +107,7 @@ TinyLM 本身用的是 ReLU FFN。为了演示，我们另外生成了一组 4 �
 - ReLU FFN，两个矩阵，d<sub>ff</sub> = 4d：参数 2 · d · 4d = 8d²。
 - SwiGLU，三个矩阵，参数 3 · d · d<sub>ff</sub>。要和上面一样多，d<sub>ff</sub> 取 8d / 3。
 
-所以很多论文为了公平比较，把 SwiGLU 的 d<sub>ff</sub> 设成约 8/3 倍：d = 4096 时约 10922，参数和 4 倍的 ReLU FFN 一样，都是 1.342 亿。Llama-3-8B 选了 14336（3.5 倍），比“等参数”的取法更宽一些，每层 FFN 有 1.762 亿个参数。
+所以很多论文为了公平比较，把 SwiGLU 的 d<sub>ff</sub> 设成约 %%\frac{8}{3}%% 倍：d = 4096 时约 10922，参数和 4 倍的 ReLU FFN 一样，都是 1.342 亿。Llama-3-8B 选了 14336（3.5 倍），比“等参数”的取法更宽一些，每层 FFN 有 1.762 亿个参数。
 
 ## 用代码复现
 

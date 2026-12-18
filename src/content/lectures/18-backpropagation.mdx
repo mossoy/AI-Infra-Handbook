@@ -29,7 +29,13 @@ import Note from '../../components/Note.astro';
 为了把每个细节都看透，我们拿一个足够小、但包含完整两层结构的网络：一个输入 x，经过第一层（带 ReLU）、第二层，输出 *ŷ*，再和答案 y 算平方误差：
 
 $$
-z_1=w_1x+b_1,\quad h=\mathrm{ReLU}(z_1),\quad \hat{y}=w_2h+b_2,\quad e=\hat{y}-y,\quad L=e^2
+\begin{aligned}
+z_1 &= w_1x+b_1,\\
+h &= \mathrm{ReLU}(z_1),\\
+\hat{y} &= w_2h+b_2,\\
+e &= \hat{y}-y,\\
+L &= e^2
+\end{aligned}
 $$
 
 这是第 15 讲那种多层网络的最小版本：宽度 1、两层。一共有 4 个需要学习的参数：*w*<sub>1</sub>、*b*<sub>1</sub>、*w*<sub>2</sub>、*b*<sub>2</sub>。
@@ -105,7 +111,12 @@ $$
 反向走完，4 个参数的梯度是：
 
 $$
-\frac{\partial L}{\partial w_1}=-0.9,\quad\frac{\partial L}{\partial b_1}=-0.6,\quad\frac{\partial L}{\partial w_2}=-0.4,\quad\frac{\partial L}{\partial b_2}=-0.4
+\begin{aligned}
+\frac{\partial L}{\partial w_1} &= -0.9,\\
+\frac{\partial L}{\partial b_1} &= -0.6,\\
+\frac{\partial L}{\partial w_2} &= -0.4,\\
+\frac{\partial L}{\partial b_2} &= -0.4
+\end{aligned}
 $$
 
 全是负数，说明 4 个参数都该往大调一点，这样 *ŷ* 会从 1.8 往 2 靠。这正符合直觉：预测小了，就把能让预测变大的参数都往上调。
@@ -133,9 +144,10 @@ $$
 先看权重 *W*<sub>kj</sub>：它出现在第 j 列的每一个 *Y*<sub>ij</sub> 里（对所有样本/词 i = 1…s 都乘了一遍 *X*<sub>ik</sub>）。按刚才“分叉就相加”和“乘法互换乘对方”的规则，它从 s 个位置收到梯度，每个位置贡献 d*Y*<sub>ij</sub> × *X*<sub>ik</sub>，全部加起来：
 
 $$
-\frac{\partial L}{\partial W_{kj}}=\sum_{i}X_{ik}\cdot\mathrm{d}Y_{ij}
-\quad\Rightarrow\quad
-\frac{\partial L}{\partial W}=X^{T}\cdot\mathrm{d}Y
+\begin{aligned}
+\frac{\partial L}{\partial W_{kj}} &= \sum_{i}X_{ik}\cdot\mathrm{d}Y_{ij}\\
+&\Rightarrow \frac{\partial L}{\partial W}=X^{T}\cdot\mathrm{d}Y
+\end{aligned}
 $$
 
 这里的 *X*<sup>T</sup> 是 *X* 的**转置**：把行和列互换，形状从 s × *d*<sub>in</sub> 变成 *d*<sub>in</sub> × s。
@@ -143,9 +155,10 @@ $$
 再看输入 *X*<sub>ik</sub>：它出现在第 i 行的每一个 *Y*<sub>ij</sub> 里（乘了 *W*<sub>kj</sub>），同样把所有 j 加起来：
 
 $$
-\frac{\partial L}{\partial X_{ik}}=\sum_{j}\mathrm{d}Y_{ij}\cdot W_{kj}
-\quad\Rightarrow\quad
-\frac{\partial L}{\partial X}=\mathrm{d}Y\cdot W^{T}
+\begin{aligned}
+\frac{\partial L}{\partial X_{ik}} &= \sum_{j}\mathrm{d}Y_{ij}\cdot W_{kj}\\
+&\Rightarrow \frac{\partial L}{\partial X}=\mathrm{d}Y\cdot W^{T}
+\end{aligned}
 $$
 
 写代码或推导时，最快的检查办法是**核对矩阵形状**：*X*<sup>T</sup>（*d*<sub>in</sub> × s）乘 d*Y*（s × *d*<sub>out</sub>）得到 *d*<sub>in</sub> × *d*<sub>out</sub>，正好和 *W* 一样；d*Y*（s × *d*<sub>out</sub>）乘 *W*<sup>T</sup>（*d*<sub>out</sub> × *d*<sub>in</sub>）得到 s × *d*<sub>in</sub>，正好和 *X* 一样。梯度的形状永远和对应的原矩阵一模一样。

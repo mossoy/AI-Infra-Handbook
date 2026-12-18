@@ -39,7 +39,7 @@ import Note from '../../components/Note.astro';
 - 两个 RMSNorm 的缩放（各 1024 个数），加上最后的 `model.norm`。
 - `lm_head`：输出层，[151936, 1024]。它和嵌入表一模一样（`tie_word_embeddings`），文件里存了两份，所以 752 M 个参数里有 1.56 亿是重复的，模型实际约 6 亿参数，这就是“0.6B”。
 
-PyTorch 的线性层把权重存成 [输出, 输入]，所以 y = x · Wᵀ。后面的代码里到处是 `x @ W.T`，就是这个原因。
+PyTorch 的线性层把权重存成 [输出, 输入]，所以 y = %%x \cdot W^{T}%%。后面的代码里到处是 `x @ W.T`，就是这个原因。
 
 ## config.py 和 weights.py：读进来
 

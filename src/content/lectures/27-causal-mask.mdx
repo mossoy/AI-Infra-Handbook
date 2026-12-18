@@ -10,7 +10,7 @@ level: 主线
 minutes: 25
 demos: [AttentionView]
 video: ""
-formula: '$A = \mathrm{softmax}(QK^T / \sqrt{d_k} + M)$，$M_{ij} = 0$（$j \leq i$）或 $-\infty$（$j > i$）'
+formula: '$A = \mathrm{softmax}(\frac{QK^T}{\sqrt{d_k}} + M)$，$M_{ij} = 0$（$j \leq i$）或 $-\infty$（$j > i$）'
 ---
 import PrereqLinks from '../../components/PrereqLinks.astro';
 import AttentionView from '../../components/AttentionView.astro';
@@ -43,7 +43,10 @@ import Note from '../../components/Note.astro';
 
 
 $$
-A = \text{softmax}(\text{QK}^{T} / \sqrt{d_{k}} + M),\text{ }M_{\mathrm{ij}} = 0(j \le i),-∞(j > i)
+\begin{aligned}
+A &= \text{softmax}(\text{QK}^{T} / \sqrt{d_{k}} + M),\\
+M_{\mathrm{ij}} &= 0\ (j \le i),\;-∞\ (j > i)
+\end{aligned}
 $$
 
 

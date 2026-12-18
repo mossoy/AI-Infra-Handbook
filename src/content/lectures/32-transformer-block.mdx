@@ -29,7 +29,10 @@ import Note from '../../components/Note.astro';
 
 
 $$
-\text{子层}1:\mathbf{x}\leftarrow \text{LN}(\mathbf{x}+ \text{多头注意力}(\mathbf{x})) \ \text{子层}2:\mathbf{x}\leftarrow \text{LN}(\mathbf{x}+ \text{FFN}(\mathbf{x}))
+\begin{aligned}
+\text{子层}1:\ &\mathbf{x}\leftarrow \text{LN}(\mathbf{x} + \text{多头注意力}(\mathbf{x})) \\
+\text{子层}2:\ &\mathbf{x}\leftarrow \text{LN}(\mathbf{x} + \text{FFN}(\mathbf{x}))
+\end{aligned}
 $$
 
 
@@ -50,7 +53,11 @@ $$
 
 
 $$
-\text{编号}\to \text{词嵌入}+ \text{位置编码}\to [\text{注意力}\to \text{残差}\to \text{LN}\to \text{FFN}\to \text{残差}\to \text{LN}] \times N \to \text{lm}_{\text{head}} \to \text{softmax}\to \text{下一个词的概率}
+\begin{aligned}
+&\text{编号}\to \text{词嵌入}+ \text{位置编码}\\
+&\to [\text{注意力}\to \text{残差}\to \text{LN}\to \text{FFN}\to \text{残差}\to \text{LN}] \times N\\
+&\to \text{lm}_{\text{head}} \to \text{softmax}\to \text{下一个词的概率}
+\end{aligned}
 $$
 
 
@@ -95,7 +102,10 @@ Pre-Norm 的写法是：
 
 
 $$
-\mathbf{x}\leftarrow \mathbf{x}+ \text{Attn}(\text{Norm}(\mathbf{x})),\text{ }\mathbf{x}\leftarrow \mathbf{x}+ \text{FFN}(\text{Norm}(\mathbf{x}))
+\begin{aligned}
+\mathbf{x} &\leftarrow \mathbf{x} + \text{Attn}(\text{Norm}(\mathbf{x})),\\
+\mathbf{x} &\leftarrow \mathbf{x} + \text{FFN}(\text{Norm}(\mathbf{x}))
+\end{aligned}
 $$
 
 

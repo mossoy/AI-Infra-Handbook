@@ -60,21 +60,21 @@ import Note from '../../components/Note.astro';
 
 
 $$
-`\text{hash}_{0} = H(\text{None}, \text{tokens}[0:16], \text{extra})`
+\text{hash}_{0} = H(\text{None}, \text{tokens}[0:16], \text{extra})
 $$
 
 
 
 
 $$
-`\text{hash}_{1} = H(\text{hash}_{0}, \text{tokens}[16:32], \text{extra})`
+\text{hash}_{1} = H(\text{hash}_{0}, \text{tokens}[16:32], \text{extra})
 $$
 
 
 
 
 $$
-`\text{hash}_{2} = H(\text{hash}_{1}, \text{tokens}[32:48], \text{extra})`
+\text{hash}_{2} = H(\text{hash}_{1}, \text{tokens}[32:48], \text{extra})
 $$
 
 
@@ -240,7 +240,10 @@ print(f"不命中：prefill 2100 个 token ≈ {prefill_ms(2100):.1f} ms；命�
 一个典型的 Agent 循环包含大量循环迭代：
 
 $$
-\text{[系统提示 + 工具定义]} + \text{[多轮历史步骤]} \rightarrow \text{模型输出工具调用} \rightarrow \text{执行工具并追加结果} \rightarrow \text{再次调用模型}
+\begin{aligned}
+&\text{[系统提示 + 工具定义]} + \text{[多轮历史步骤]}\\
+&\rightarrow \text{模型输出工具调用} \rightarrow \text{执行工具并追加结果} \rightarrow \text{再次调用模型}
+\end{aligned}
 $$
 
 在每一轮中，模型的输入都是“上一轮的全部内容加上一小段工具执行结果”，而模型输出的工具调用指令通常只有几十个 token。输入和输出的 token 数量可以相差一到两个数量级。这意味着绝大部分输入都是前缀重复！

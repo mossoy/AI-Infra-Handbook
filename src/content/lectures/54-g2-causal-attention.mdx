@@ -29,10 +29,14 @@ import Note from '../../components/Note.astro';
 回忆一下单个头的计算（第 26、27 讲）。输入 X 是 T × d，三个投影矩阵把它变成查询、键、值：
 
 $$
-Q = XW_q,\quad K = XW_k,\quad V = XW_v
+\begin{aligned}
+Q &= XW_q,\\
+K &= XW_k,\\
+V &= XW_v
+\end{aligned}
 $$
 
-打分是 QKᵀ / %%\sqrt{h_{d}}%%，T × T，第 t 行第 j 列是位置 t 对位置 j 的打分。j > t 的位置是未来，打成 −∞；每行做 softmax 得到权重，再乘 V，得到每个位置的输出。
+打分是 %%QK^{T}%% / %%\sqrt{h_{d}}%%，T × T，第 t 行第 j 列是位置 t 对位置 j 的打分。j > t 的位置是未来，打成 −∞；每行做 softmax 得到权重，再乘 V，得到每个位置的输出。
 
 多头（第 28 讲）就是 H 组独立的 W_q、W_k、W_v，每组的输出维度是 h_d = d / H。我们的模型 d = 256、H = 4，每个头 64 维。H 个头的输出拼起来，又是 d 维，再乘一个 d × d 的矩阵 W_o（代码里叫 `out_proj`）把各头的信息混合起来。
 

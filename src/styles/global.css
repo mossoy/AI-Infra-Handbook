@@ -210,6 +210,13 @@ html.ai-full, html.ai-full body { height: 100%; overflow: hidden; }
 .katex-display > .katex { font-size: 18px; }
 /* KaTeX 行内/文本里的中文回退到站内字体（KaTeX 自带字体无 CJK 字形） */
 body .katex { font-family: KaTeX_Main, "Times New Roman", serif, var(--font-sans); }
+
+/* KaTeX 版本错位修正：rehype-katex 内部用 katex 0.16.47，渲染出 `class="sizing ..."`；
+   但 Base.astro 导入的是顶层 katex 0.19.1 的 CSS，只缩 `.katex-sizing` 不缩 `.sizing`，
+   导致全站上标/下标没有缩小。这里补上 0.16.47 里对应 `.sizing` 的缩小规则。 */
+.katex .sizing.reset-size6.size3 { font-size: .7em; }
+.katex .sizing.reset-size3.size1 { font-size: .7142857143em; }
+
 .ai-formula sub, .ai-formula sup { font-size: 12px; }
 .ai-sum { font-size: 24px; vertical-align: -3px; }
 .ai-defs { font-family: var(--font-sans); display: grid; grid-template-columns: 40px 1fr; gap: 6px var(--space-3); margin: 0 0 var(--space-4); font-size: 14px; line-height: 22px; }

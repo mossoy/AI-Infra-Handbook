@@ -153,6 +153,6 @@ CUDA Graph：一步 2.84 ms，384 个 kernel，GPU 忙 99%，空闲 0.02 ms
 
 ## 回顾
 
-性能分析把程序实际运行的过程记录下来：PyTorch Profiler 适合粗看，Nsight Systems 看 CPU 和 GPU 之间谁在等谁，Nsight Compute 深入分析单个 kernel。读时间线分四步：看 GPU 有没有空等，按类别分账，找最耗时的 kernel，把它们和 Roofline 的屋顶比较。模拟的 8B、TP=4 decode 一步 3.09 ms：GPU 空等 0.27 ms（换 CUDA Graph 后降到 2.84 ms），逐元素运算 0.49 ms 提示要融合，最大的矩阵乘法只用到 2.36 / 3.35 TB/s。测量时要同步、预热、注意 Profiler 的开销，并在真实负载下测。
+性能分析把程序实际运行的过程记录下来：PyTorch Profiler 适合粗看，Nsight Systems 看 CPU 和 GPU 之间谁在等谁，Nsight Compute 深入分析单个 kernel。读时间线分四步：看 GPU 有没有空等，按类别分账，找最耗时的 kernel，把它们和 Roofline 的屋顶比较。模拟的 8B、TP=4 decode 一步 3.09 ms：GPU 空等 0.27 ms（换 CUDA Graph 后降到 2.84 ms），逐元素运算 0.49 ms 提示要融合，最大的矩阵乘法只用到 %%\frac{2.36}{3.35}%% TB/s。测量时要同步、预热、注意 Profiler 的开销，并在真实负载下测。
 
 最后一个问题：Roofline 的屋顶用的是规格表上的峰值，实际的机器能达到多少？手算的速度和实测的速度差多少？下一讲用一台 DGX Spark 来对一对：**理论值对上实测值**。

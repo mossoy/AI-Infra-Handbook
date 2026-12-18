@@ -20,7 +20,7 @@ import Note from '../../components/Note.astro';
 
 上一讲的 GQA 让多个查询头共用 K、V，把 KV Cache 减到了 MHA 的几分之一。但它省得越多，共用的头越多，效果损失也越大，MQA 就是走到头的结果。有没有办法既省得多、又不让各个头“挤”在同一组 K、V 上？
 
-DeepSeek 在 2024 年的 DeepSeek-V2 里给出了一个不同的答案：**MLA**（Multi-head Latent Attention，多头潜在注意力）。它不减少 K、V 的组数，每个头仍然保留自己的专用 k 和 v；但它不直接缓存展开后的 K、V，而是缓存一个**压缩后的短向量**，用的时候再从它还原出所有头的 K、V。DeepSeek-V3 每层每个 token 只缓存 576 个数，是同规模 MHA 的 1/57。这一讲先把“压缩再还原”的想法讲清楚，再看两个底层的关键技巧：矩阵吸收在不同阶段的实现路径，以及为 RoPE 单独留出的解耦设计。
+DeepSeek 在 2024 年的 DeepSeek-V2 里给出了一个不同的答案：**MLA**（Multi-head Latent Attention，多头潜在注意力）。它不减少 K、V 的组数，每个头仍然保留自己的专用 k 和 v；但它不直接缓存展开后的 K、V，而是缓存一个**压缩后的短向量**，用的时候再从它还原出所有头的 K、V。DeepSeek-V3 每层每个 token 只缓存 576 个数，是同规模 MHA 的 %%\frac{1}{57}%%。这一讲先把“压缩再还原”的想法讲清楚，再看两个底层的关键技巧：矩阵吸收在不同阶段的实现路径，以及为 RoPE 单独留出的解耦设计。
 
 ## 压缩成一个潜在向量
 
@@ -29,7 +29,11 @@ DeepSeek 在 2024 年的 DeepSeek-V2 里给出了一个不同的答案：**MLA**
 
 
 $$
-\mathbf{c}= \mathbf{x}\cdot W_{\mathrm{DKV}}(\text{压缩}:d \to d_{c}),\text{ }\mathbf{k}= \mathbf{c}\cdot W_{\mathrm{UK}},\mathbf{v}= \mathbf{c}\cdot W_{\mathrm{UV}}(\text{还原})
+\begin{aligned}
+\mathbf{c} &= \mathbf{x}\cdot W_{\mathrm{DKV}}\ (\text{压缩}:d \to d_{c}),\\
+\mathbf{k} &= \mathbf{c}\cdot W_{\mathrm{UK}},\\
+\mathbf{v} &= \mathbf{c}\cdot W_{\mathrm{UV}}\ (\text{还原})
+\end{aligned}
 $$
 
 
@@ -91,7 +95,10 @@ DeepSeek 的解决办法非常优雅——**解耦 RoPE**：
 
 
 $$
-\mathbf{q}\cdot \mathbf{k}= \mathbf{q}_{C} \cdot \mathbf{k}_{C}(\text{内容部分},\text{维度}128,\text{通过矩阵吸收对}512 \text{维的}c \text{打分})+ \mathbf{q}_{R} \cdot \mathbf{k}_{R}(\text{位置部分},\text{维度}64,\text{直接带}\text{RoPE}\text{打分})
+\begin{aligned}
+\mathbf{q}\cdot \mathbf{k} &= \mathbf{q}_{C} \cdot \mathbf{k}_{C}\ (\text{内容部分},\text{维度}128,\text{通过矩阵吸收对}512 \text{维的}c \text{打分})\\
+&\quad + \mathbf{q}_{R} \cdot \mathbf{k}_{R}\ (\text{位置部分},\text{维度}64,\text{直接带}\text{RoPE}\text{打分})
+\end{aligned}
 $$
 
 
@@ -171,6 +178,6 @@ MLA     ：每层每 token   576 个数，61 层    68.6 KiB，是 MLA 的  1.00
 
 ## 回顾
 
-MLA 不减少 K、V 的组数，而是把每个 token 的 K、V 压缩成一个短的潜在向量 **c** 来缓存，需要时用上投影矩阵还原出所有头的 K、V。靠矩阵乘法的结合律，*W*<sub>UK</sub> 可以被吸收进 q 那一边，解码时直接对缓存的 **c** 打分，历史 token 的 K、V 从来不需要展开。为了兼容 RoPE，k 中带位置的部分单独用一段 64 维的共享向量处理。在系统实现上，Prefill 阶段展开并调用 FlashAttention 跑满算力，Decode 阶段执行吸收极致压榨显存带宽。DeepSeek-V3 每层每 token 只缓存 576 个数，是同规模 MHA 的 1/57、8 组 GQA 的 1/3.56，效果还不比 MHA 差。
+MLA 不减少 K、V 的组数，而是把每个 token 的 K、V 压缩成一个短的潜在向量 **c** 来缓存，需要时用上投影矩阵还原出所有头的 K、V。靠矩阵乘法的结合律，*W*<sub>UK</sub> 可以被吸收进 q 那一边，解码时直接对缓存的 **c** 打分，历史 token 的 K、V 从来不需要展开。为了兼容 RoPE，k 中带位置的部分单独用一段 64 维的共享向量处理。在系统实现上，Prefill 阶段展开并调用 FlashAttention 跑满算力，Decode 阶段执行吸收极致压榨显存带宽。DeepSeek-V3 每层每 token 只缓存 576 个数，是同规模 MHA 的 %%\frac{1}{57}%%、8 组 GQA 的 %%\frac{1}{3.56}%%，效果还不比 MHA 差。
 
 GQA 和 MLA 让注意力更省，FFN 呢？FFN 占了模型七成的参数和计算，能不能让模型的参数很多，但每个 token 只用其中一小部分？下一讲：**MoE 混合专家**。

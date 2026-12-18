@@ -40,7 +40,7 @@ $$
 
 2019 年，Noam Shazeer 提出了一个激进的办法：**MQA**（Multi-Query Attention，多查询注意力）。查询还是多个头，每个头一个 q；但 K 和 V **只有一组**，所有查询头都拿自己的 q，去和这同一组 k 打分，再从这同一组 v 里加权求和。
 
-每个头的注意力权重仍然各不相同（因为 q 不同），所以“从多个角度看”的能力还在一部分；但要缓存的 k、v 一下子变成了原来的 1/32。Llama-3-8B 如果用 MQA，每个 token 只要 16 KiB。
+每个头的注意力权重仍然各不相同（因为 q 不同），所以“从多个角度看”的能力还在一部分；但要缓存的 k、v 一下子变成了原来的 %%\frac{1}{32}%%。Llama-3-8B 如果用 MQA，每个 token 只要 16 KiB。
 
 代价是效果会有所下降：32 个头被迫用同一套 k 和 v，能表达的“角度”少了。有的模型（比如 PaLM、Falcon）用过 MQA，但它没有成为主流。
 
@@ -51,12 +51,16 @@ $$
 
 
 $$
-\text{MHA}:n_{\mathrm{kv}} = n_{h}\text{ }\text{GQA}:1 < n_{\mathrm{kv}} < n_{h}\text{ }\text{MQA}:n_{\mathrm{kv}} = 1
+\begin{aligned}
+\text{MHA} &: n_{\mathrm{kv}} = n_{h}\\
+\text{GQA} &: 1 < n_{\mathrm{kv}} < n_{h}\\
+\text{MQA} &: n_{\mathrm{kv}} = 1
+\end{aligned}
 $$
 
 
 
-MHA 和 MQA 是 GQA 的两个极端。GQA 论文的实验显示，8 组左右时效果已经非常接近 MHA，而 KV Cache 只有 MHA 的 1/4，速度接近 MQA。今天的主流开源模型（Llama-2-70B 起的 Llama 系列、Qwen、Mistral 等）几乎都用 GQA。
+MHA 和 MQA 是 GQA 的两个极端。GQA 论文的实验显示，8 组左右时效果已经非常接近 MHA，而 KV Cache 只有 MHA 的 %%\frac{1}{4}%%，速度接近 MQA。今天的主流开源模型（Llama-2-70B 起的 Llama 系列、Qwen、Mistral 等）几乎都用 GQA。
 
 下面的演示上排是 32 个查询头，下排是 KV 头，同一种颜色表示共用同一组 K、V。切换 KV 头数，看分组方式和 KV Cache 的大小怎么变。
 
@@ -81,7 +85,7 @@ MHA 和 MQA 是 GQA 的两个极端。GQA 论文的实验显示，8 组左右时
    以 Llama-3-8B 为例，查询头 0、1、2、3 的线程算出的组号都是 0，它们都去物理显存中读取第 0 个 KV 头。
 3. **片上共享内存（SRAM）复用**：当第 0 个 KV 头的数据被从慢速的 GPU 显存（HBM）读入到极高速的片上共享内存后，这 4 个查询头的线程可以在片上直接并发读取它、分别和各自的 %%q%% 做点积。读一次，用四次，物理显存的读写开销完全没有增加。
 
-<Note kind="point">MQA 和 GQA 让多个查询头共用同一组 K、V。查询头的个数和各自的注意力权重都不变，需要缓存的 K、V 却按组数成比例减少：Llama-3-8B 用 8 组，KV Cache 是 MHA 的 1/4。底层算子通过线程索引映射直接在片上复用，物理显存中绝不复制。</Note>
+<Note kind="point">MQA 和 GQA 让多个查询头共用同一组 K、V。查询头的个数和各自的注意力权重都不变，需要缓存的 K、V 却按组数成比例减少：Llama-3-8B 用 8 组，KV Cache 是 MHA 的 %%\frac{1}{4}%%。底层算子通过线程索引映射直接在片上复用，物理显存中绝不复制。</Note>
 
 ## 在 TinyLM 上试一下
 
@@ -148,6 +152,6 @@ KV 头  1：每 token  16 KiB，8192 token × 16 个请求 =   2.0 GiB；W_k、W
 
 ## 回顾
 
-KV Cache 的大小和 KV 头的个数成正比。MHA 每个查询头一组 K、V，Llama-3-8B 若用 MHA，每 token 要 512 KiB。MQA 让所有查询头共用一组 K、V，缓存降到 1/32，但效果有损失；GQA 折中，把查询头分组、每组共用一组，Llama-3-8B 用 8 组，每 token 128 KiB，效果接近 MHA。共用 K、V 还让 decode 时每读一次显存做更多的计算，提高了算术强度。查询头的个数和计算量不变，变的是要存、要读的东西。
+KV Cache 的大小和 KV 头的个数成正比。MHA 每个查询头一组 K、V，Llama-3-8B 若用 MHA，每 token 要 512 KiB。MQA 让所有查询头共用一组 K、V，缓存降到 %%\frac{1}{32}%%，但效果有损失；GQA 折中，把查询头分组、每组共用一组，Llama-3-8B 用 8 组，每 token 128 KiB，效果接近 MHA。共用 K、V 还让 decode 时每读一次显存做更多的计算，提高了算术强度。查询头的个数和计算量不变，变的是要存、要读的东西。
 
 GQA 是“少存几组”。如果每个 token 的 K、V 能被压缩成一个短得多的向量，是不是能省得更多？DeepSeek 正是这样做的。下一讲：**MLA 多头潜在注意力**。

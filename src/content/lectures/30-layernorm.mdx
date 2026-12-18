@@ -81,7 +81,10 @@ LayerNorm 还有一个有用的性质：**对输入的整体缩放和平移不�
 
 
 $$
-\mathbf{x}\leftarrow \text{LN}(\mathbf{x}+ \text{注意力}(\mathbf{x})),\text{ }\mathbf{x}\leftarrow \text{LN}(\mathbf{x}+ \text{FFN}(\mathbf{x}))
+\begin{aligned}
+\mathbf{x} &\leftarrow \text{LN}(\mathbf{x} + \text{注意力}(\mathbf{x})),\\
+\mathbf{x} &\leftarrow \text{LN}(\mathbf{x} + \text{FFN}(\mathbf{x}))
+\end{aligned}
 $$
 
 

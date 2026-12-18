@@ -36,7 +36,10 @@ import Note from '../../components/Note.astro';
 
 
 $$
-y = x \cdot W^{T} = (x \cdot q^{T}) \odot s\text{ }s \text{是每个输出通道的}\text{scale},\odot \text{按列相乘}
+\begin{aligned}
+y &= x \cdot W^{T} = (x \cdot q^{T}) \odot s\\
+&\text{其中 } s \text{ 是每个输出通道的 scale，}\odot \text{ 按列相乘}
+\end{aligned}
 $$
 
 
@@ -80,7 +83,7 @@ $$
 
 量化要变快，前提是**计算时直接读 int8**：在 GPU 上，一个融合的 kernel 把 int8 权重从显存读进片上，在寄存器里换算成 BF16 再做乘加（第 83、91 讲），显存只读了四分之一（相对 FP32）或一半（相对 BF16）的字节，decode 才能跟着快起来。这需要专门写 kernel，第 17 篇看 nano-vllm 和 vLLM 时会碰到。我们这一版拿到的是内存的收益：同样的内存，可以把省下来的约 1.2 GiB 给块池，多放约 360 个块。
 
-<Note kind="point">每通道的 INT8 权重量化：每一行一个 scale = 最大绝对值 ÷ 127，矩阵乘时先算 x · qᵀ 再按列乘 scale。线性层内存降到四分之一，Qwen3-0.6B 的打分几乎不变。但在没有专门 kernel 时，每次计算都要把 int8 转回浮点，速度反而变慢；量化的速度收益要靠“直接读 int8 的 kernel”才能兑现。</Note>
+<Note kind="point">每通道的 INT8 权重量化：每一行一个 scale = 最大绝对值 ÷ 127，矩阵乘时先算 %%x \cdot q^{T}%% 再按列乘 scale。线性层内存降到四分之一，Qwen3-0.6B 的打分几乎不变。但在没有专门 kernel 时，每次计算都要把 int8 转回浮点，速度反而变慢；量化的速度收益要靠“直接读 int8 的 kernel”才能兑现。</Note>
 
 ## 回顾
 

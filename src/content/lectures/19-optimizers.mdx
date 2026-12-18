@@ -43,7 +43,10 @@ import Note from '../../components/Note.astro';
 
 
 $$
-\mathbf{θ}\leftarrow \mathbf{θ}- η \cdot \mathbf{g},\text{ }\mathbf{g}= \text{这一小批数据上的梯度}
+\begin{aligned}
+\mathbf{θ} &\leftarrow \mathbf{θ} - η \cdot \mathbf{g},\\
+\mathbf{g} &= \text{这一小批数据上的梯度}
+\end{aligned}
 $$
 
 
@@ -63,7 +66,10 @@ $$
 
 
 $$
-\mathbf{v}\leftarrow β \cdot \mathbf{v}+ \mathbf{g},\text{ }\mathbf{θ}\leftarrow \mathbf{θ}- η \cdot \mathbf{v}
+\begin{aligned}
+\mathbf{v} &\leftarrow β \cdot \mathbf{v} + \mathbf{g},\\
+\mathbf{θ} &\leftarrow \mathbf{θ} - η \cdot \mathbf{v}
+\end{aligned}
 $$
 
 
@@ -83,7 +89,10 @@ Momentum 解决了“一致的方向要加速”，但它依然有一个软肋�
 
 
 $$
-\mathbf{m}\leftarrow 0.9 \cdot \mathbf{m}+ 0.1 \cdot \mathbf{g},\text{ }\mathbf{v}\leftarrow 0.999 \cdot \mathbf{v}+ 0.001 \cdot \mathbf{g}^{2}
+\begin{aligned}
+\mathbf{m} &\leftarrow 0.9 \cdot \mathbf{m} + 0.1 \cdot \mathbf{g},\\
+\mathbf{v} &\leftarrow 0.999 \cdot \mathbf{v} + 0.001 \cdot \mathbf{g}^{2}
+\end{aligned}
 $$
 
 
